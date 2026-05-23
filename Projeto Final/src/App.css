@@ -1,0 +1,322 @@
+:root {
+  --cor-fundo: #050507;
+  --cor-painel: #0e0f12;
+  --cor-neon: #e52424; 
+  --cor-neon-suave: rgba(229, 36, 36, 0.15);
+  --cor-texto: #d1d1d6;
+  --cor-texto-escuro: #4c4c54;
+  --filtro-imagem: grayscale(1) contrast(1.4) brightness(0.8);
+}
+
+.app-container.modo-radar {
+  --cor-fundo: #020b04;
+  --cor-painel: #051608;
+  --cor-neon: #00ff55; 
+  --cor-neon-suave: rgba(0, 255, 85, 0.12);
+  --cor-texto: #b3ffc6;
+  --cor-texto-escuro: #1c5227;
+  --filtro-imagem: grayscale(1) sepia(1) hue-rotate(60deg) contrast(1.3) brightness(0.9);
+}
+
+body {
+  margin: 0;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: 'Courier New', Courier, monospace;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease;
+}
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+  position: relative;
+  transition: color 0.5s ease;
+}
+
+.linhas-scan {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(rgba(0, 0, 0, 0) 95%, rgba(0, 0, 0, 0.4) 95%);
+  background-size: 100% 6px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.vhs-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.6) 100%);
+  z-index: 11;
+  pointer-events: none;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+  border-bottom: 1px dashed var(--cor-texto-escuro);
+  padding-bottom: 20px;
+}
+
+.topo-controles {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.botao-radar {
+  background: transparent;
+  border: 1px solid var(--cor-neon);
+  color: var(--cor-neon);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 0.75rem;
+  box-shadow: 0 0 8px var(--cor-neon-suave);
+  transition: all 0.3s ease;
+}
+
+.botao-radar:hover {
+  background: var(--cor-neon);
+  color: #000;
+  box-shadow: 0 0 15px var(--cor-neon);
+}
+
+.titulo-creepy {
+  color: var(--cor-neon);
+  text-shadow: 0 0 8px var(--cor-neon);
+  letter-spacing: 3px;
+  margin: 10px 0;
+  transition: text-shadow 0.5s ease, color 0.5s ease;
+}
+
+.subtitulo {
+  font-size: 0.85rem;
+  color: var(--cor-texto-escuro);
+}
+
+.filtros button {
+  background: transparent;
+  border: 1px solid #222;
+  color: var(--cor-texto-escuro);
+  padding: 8px 14px;
+  margin: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.filtros button.active, .filtros button:hover {
+  border-color: var(--cor-neon);
+  color: var(--cor-neon);
+  background-color: var(--cor-neon-suave);
+  text-shadow: 0 0 5px var(--cor-neon);
+}
+
+.conteudo-principal {
+  display: flex;
+  flex: 1;
+  gap: 25px;
+}
+
+.mapa-container {
+  flex: 1.6;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-texto-escuro);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  min-height: 500px;
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+.mapa-brasil {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 1;
+}
+
+.svg-mapa {
+  width: 100%;
+  height: 100%;
+}
+
+.silhueta-brasil {
+  fill: #0c0e12;
+  stroke: var(--cor-texto-escuro);
+  stroke-width: 4; /* Engrossado para o novo tamanho de visualização */
+  stroke-linejoin: round;
+  transition: all 0.5s ease;
+}
+
+.app-container.modo-radar .silhueta-brasil {
+  fill: #020e05;
+}
+
+.ponto-interesse {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: var(--cor-neon);
+  border: 1px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  transition: transform 0.2s, background-color 0.5s;
+}
+
+.ponto-interesse:hover {
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+.radar-anel {
+  position: absolute;
+  top: -14px; left: -14px; right: -14px; bottom: -14px;
+  border: 1px solid var(--cor-neon);
+  border-radius: 50%;
+  animation: radar-varredura 2s infinite linear;
+  pointer-events: none;
+}
+
+.ponto-ativo {
+  background-color: #fff !important;
+  box-shadow: 0 0 15px #fff, 0 0 10px var(--cor-neon);
+}
+
+@keyframes radar-varredura {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.painel-detalhes {
+  flex: 1;
+  background: var(--cor-painel);
+  border: 1px solid var(--cor-texto-escuro);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+.aviso-vazio {
+  margin: auto;
+  text-align: center;
+}
+
+.radar-busca {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--cor-texto-escuro);
+  border-radius: 50%;
+  margin: 0 auto 15px auto;
+  position: relative;
+}
+
+.radar-busca::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  border-left: 2px solid var(--cor-neon);
+  border-radius: 50%;
+  animation: rodar 2s infinite linear;
+}
+
+.text-alerta {
+  color: var(--cor-neon);
+  font-weight: bold;
+}
+
+.documento-caso {
+  animation: deslizarEntrada 0.35s ease-out;
+  position: relative;
+}
+
+.carimbo-classificado {
+  position: absolute;
+  top: 12px; right: 12px;
+  border: 2px dashed var(--cor-neon);
+  color: var(--cor-neon);
+  padding: 4px 10px;
+  font-weight: bold;
+  transform: rotate(12deg);
+  font-size: 0.75rem;
+  background-color: var(--cor-painel);
+  z-index: 3;
+}
+
+.moldura-foto {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  border: 1px solid var(--cor-texto-escuro);
+}
+
+.foto-evidencia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--filtro-imagem);
+  transition: filter 0.5s ease;
+}
+
+.divisor-bizarro {
+  border: none;
+  border-bottom: 1px dashed var(--cor-texto-escuro);
+  margin: 15px 0;
+}
+
+.descricao-texto {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--cor-texto);
+}
+
+.botao-fechar {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--cor-texto-escuro);
+  color: var(--cor-texto);
+  padding: 10px;
+  margin-top: 15px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.botao-fechar:hover {
+  border-color: var(--cor-neon);
+  background-color: var(--cor-neon-suave);
+  color: var(--cor-neon);
+}
+
+.piscar-lento {
+  animation: piscada 2.5s infinite ease-in-out;
+}
+
+@keyframes piscada {
+  0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--cor-neon); }
+  50% { opacity: 0.2; text-shadow: none; }
+}
+
+@keyframes rodar {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes deslizarEntrada {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
